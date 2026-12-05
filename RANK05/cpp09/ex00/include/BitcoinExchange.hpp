@@ -3,81 +3,31 @@
 
 # include <map>
 # include <string>
-# include <sstream>
-# include <fstream>
-# include <iostream>
-# include <algorithm>
-# include <exception>
-
-# define RESET "\033[0m"
-# define RED "\033[1;31m"
-# define BLUE "\033[1;34m"
-# define GREEN "\033[1;32m"
-# define YELLOW "\033[1;33m"
-# define MAGENTA "\033[1;35m"
-
-# define COLUMN_DATA "date,exchange_rate"
-# define COLUMN_INPUT "date | value"
 
 class BitcoinExchange {
 	private :
-		std::map<std::string, float>	_data;
+		std::map<std::string, double>	_data;
 
-		// Method
+		// Private Methods
 		void		readData( void );
 		void		executeLine( const std::string &line );
-		void		calculateValue( const std::string &date, const float &value ) const;
-		bool		isValidDate( const std::string &date );
-		bool		isValidValue( const std::string &line, const std::string &valueStr, float &value, std::string &err );
-		std::string	trim( const std::string &str );
+		void		calculateValue( const std::string &date, double value ) const;
+		bool		isValidDate( const std::string &date ) const;
+		double		parseValue( const std::string &line, const std::string &valueStr ) const;
 
 	public :
 		// Constructors
 		BitcoinExchange( void );
 		BitcoinExchange( const BitcoinExchange &other );
 
-		// Operators Overload
+		// Operator Overload
 		BitcoinExchange	&operator=( const BitcoinExchange &other );
 
 		// Destructor
 		~BitcoinExchange( void );
 
-		// Method
+		// Public Method
 		void	run( const std::string &filename );
-
-		// Base Class Exception
-		class BtcException : public std::exception {
-			protected :
-				std::string	_msg;
-
-			public :
-				BtcException( const std::string &msg );
-
-				virtual ~BtcException( void ) throw();
-
-				virtual const char	*what( void ) const throw();
-		};
-
-		// Exception
-		class CouldNotOpenFileException : public BtcException {
-			public :
-				explicit CouldNotOpenFileException( const std::string &filename );
-		};
-
-		class BadInputColumnException : public BtcException {
-			public :
-				BadInputColumnException( const std::string &err, const std::string &exp );
-		};
-
-		class BadInputDateException : public BtcException {
-			public :
-				explicit BadInputDateException( const std::string &err );
-		};
-
-		class BadInputException : public BtcException {
-			public :
-				explicit BadInputException( const std::string &err );
-		};
 };
 
 #endif

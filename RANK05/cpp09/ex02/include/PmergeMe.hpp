@@ -2,54 +2,52 @@
 # define PMERGEME_HPP
 
 # include <deque>
-# include <ctime>
 # include <vector>
 # include <string>
 # include <limits>
 # include <iomanip>
 # include <cstdlib>
+# include <cctype>
+# include <cerrno>
+# include <cstddef>
+# include <ctime>
 # include <utility>
 # include <sstream>
 # include <iostream>
 # include <exception>
 
-# define RESET "\033[0m"
-# define RED "\033[1;31m"
-# define BLUE "\033[1;34m"
-# define GREEN "\033[1;32m"
-# define YELLOW "\033[1;33m"
-# define MAGENTA "\033[1;35m"
-
 class PmergeMe
 {
 	private:
-		std::deque<int>		_deque;
+		struct Node {
+			int		val;
+			size_t	idx;
+			Node( int v, size_t i );
+		};
+
 		std::vector<int>	_vector;
-		double				_dequeTime;
+		std::deque<int>		_deque;
 		double				_vectorTime;
+		double				_dequeTime;
 
-		// Private Methods
-		// Deque
-		std::deque< std::pair<int, int> >	makePairDeque( const std::deque<int> &deq );
-		std::deque<int>						createPendDeque( std::deque< std::pair<int, int> > &pairs, const std::deque<int> &sortedMain );
-		void                                binarySearchInsertDeque( std::deque<int> &deq, int val );
-		void								insertPendDeque( std::deque<int> &mainChain, const std::deque<int> &pendChain );
-	    void   								sortDeque( std::deque<int> &deq );
-		
-		// Vector
-		std::vector< std::pair<int, int> >	makePairVector( const std::vector<int> &vec );
-		std::vector<int>					createPendVector( std::vector< std::pair<int, int> > &pairs, const std::vector<int> &sortedMain );
-		void                                binarySearchInsertVector( std::vector<int> &vec, int val );
-		void								insertPendVector( std::vector<int> &mainChain, const std::vector<int> &pendChain );
-	    void   								sortVector( std::vector<int> &vec );
+		// Parsing Helpers
+		int		parsePositiveInt( const std::string &token ) const;
+		void	parseVector( int ac, char **av );
+		void	parseDeque( int ac, char **av );
 
-		// Utils
-		size_t		getJacobsthal( size_t n );
-		void		parseArg( int ac, char **av );
+		// Ford-Johnson for std::vector
+		size_t	binarySearchVector( const std::vector<Node> &chain, int val, size_t upperBound ) const;
+		void	fordJohnsonVector( std::vector<Node> &arr );
+		void	sortVector( std::vector<int> &vec );
 
-		// Helper
-		template <typename Container>
-		void	printContainer( const Container &container );
+		// Ford-Johnson for std::deque
+		size_t	binarySearchDeque( const std::deque<Node> &chain, int val, size_t upperBound ) const;
+		void	fordJohnsonDeque( std::deque<Node> &arr );
+		void	sortDeque( std::deque<int> &deq );
+
+		// Output Helpers
+		void	printBefore( int ac, char **av ) const;
+		void	printVector( const std::vector<int> &vec ) const;
 
 		// Exception
 		class ErrorException : public std::exception {
@@ -57,10 +55,8 @@ class PmergeMe
 				std::string	_msg;
 
 			public :
-				ErrorException( const std::string &msg );
-
+				explicit ErrorException( const std::string &msg );
 				virtual ~ErrorException( void ) throw();
-
 				virtual const char	*what( void ) const throw();
 		};
 
@@ -69,17 +65,17 @@ class PmergeMe
 		PmergeMe( void );
 		PmergeMe( const PmergeMe &other );
 
-		// Operators Overload
+		// Operator Overload
 		PmergeMe	&operator=( const PmergeMe &other );
 
 		// Destructor
 		~PmergeMe( void );
 
-		// Getter
-		double	getDequeTime( void ) const;
+		// Getters
 		double	getVectorTime( void ) const;
+		double	getDequeTime( void ) const;
 
-		// Public Methods
+		// Public Method
 		void	execute( int ac, char **av );
 };
 

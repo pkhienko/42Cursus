@@ -1,65 +1,75 @@
 #include "RPN.hpp"
+#include <iostream>
+#include <limits>
+#include <list>
+#include <sstream>
+#include <stack>
+#include <stdexcept>
 
-RPN::RPN( void ) : _stack(std::stack<int>()) {}
+RPN::RPN( void ) {}
 
-RPN::RPN( const RPN &other ) { *this = other; }
+RPN::RPN( const RPN & ) {}
 
-RPN	&RPN::operator=( const RPN &other )
-{
-	if (this != &other)
-		this->_stack = other._stack;
-	return (*this);
-}
+RPN	&RPN::operator=( const RPN & ) { return (*this); }
 
 RPN::~RPN( void ) {}
 
-bool	RPN::isOperator( const char &op ) const { return (op == '+'|| op == '-' || op == '*' || op == '/'); }
-
-int	RPN::calculate( int a, int b, char op) const
+long	RPN::calculate( long lhs, long rhs, char op ) const
 {
+	const long	maxVal = std::numeric_limits<long>::max();
+	const long	minVal = std::numeric_limits<long>::min();
+
 	switch (op)
 	{
 		case '+':
-			return  (b + a);
+			if ((rhs > 0 && lhs > maxVal - rhs) || (rhs < 0 && lhs < minVal - rhs))
+				throw std::runtime_error("Error");
+			return (lhs + rhs);
 		case '-':
-			return  (b - a);
+			if ((rhs < 0 && lhs > maxVal + rhs) || (rhs > 0 && lhs < minVal + rhs))
+				throw std::runtime_error("Error");
+			return (lhs - rhs);
 		case '*':
-			return  (b * a);
+			if ((lhs > 0 && rhs > 0 && lhs > maxVal / rhs)
+				|| (lhs > 0 && rhs < 0 && rhs < minVal / lhs)
+				|| (lhs < 0 && rhs > 0 && lhs < minVal / rhs)
+				|| (lhs < 0 && rhs < 0 && lhs < maxVal / rhs))
+				throw std::runtime_error("Error");
+			return (lhs * rhs);
 		case '/':
-			return  ((a != 0) ? b / a : throw std::runtime_error("Division by zero"));
-		default :
-			throw std::runtime_error("Invalid operator");
+			if (rhs == 0 || (lhs == minVal && rhs == -1))
+				throw std::runtime_error("Error");
+			return (lhs / rhs);
+		default:
+			throw std::runtime_error("Error");
 	}
 }
 
-void	RPN::execute( const std::string	&expression )
+void	RPN::execute( const std::string &expression )
 {
-	std::stringstream	ss;
-	char				token;
+	std::stack<long, std::list<long> >	stack;
+	std::istringstream	iss(expression);
+	std::string			token;
 
-	if (expression.empty())
-		throw std::runtime_error("Expression is empty");
-	ss.str(expression);
-	while (ss >> token)
+	while (iss >> token)
 	{
-		if (std::isdigit(token))
-			_stack.push(token - '0');
-		else if (isOperator(token))
+		if (token.size() != 1)
+			throw std::runtime_error("Error");
+		char	symbol = token[0];
+		if (symbol >= '0' && symbol <= '9')
 		{
-			if (_stack.size() < 2)
-				throw std::runtime_error("Not enough operands");
-			
-			int	a = _stack.top();
-			_stack.pop();
-			int b = _stack.top();
-			_stack.pop();
-
-			_stack.push(calculate(a, b, token));
+			stack.push(symbol - '0');
+			continue ;
 		}
-		else
-			throw std::runtime_error("Invalid token (operator or operand)");
+		if (stack.size() < 2)
+			throw std::runtime_error("Error");
+		long	rhs = stack.top();
+		stack.pop();
+		long	lhs = stack.top();
+		stack.pop();
+		stack.push(calculate(lhs, rhs, symbol));
 	}
-	if (_stack.size() != 1)
-		throw std::runtime_error("Invalid expression");
-	std::cout << MAGENTA << "Result" RESET " => " << _stack.top() << std::endl;
+	if (stack.size() != 1)
+		throw std::runtime_error("Error");
+	std::cout << stack.top() << std::endl;
 }

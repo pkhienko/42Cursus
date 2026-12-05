@@ -3,37 +3,33 @@ NAME			=	btc
 SOURCES			=	source/main.cpp \
 					source/BitcoinExchange.cpp
 
-OBJECTS			= 	$(SOURCES:.cpp=.o)
+HEADERS			=	include/BitcoinExchange.hpp
 
-C++				= 	c++ 
+OBJECTS			=	$(SOURCES:.cpp=.o)
 
-FLAGS			= 	-Wall -Werror -Wextra -pedantic -std=c++98
+C++				=	c++
+
+FLAGS			=	-Wall -Werror -Wextra -pedantic -std=c++98
 
 HEADER			=	-Iinclude
 
-RM				= 	rm -f
+RM				=	rm -f
 
 all:			$(NAME)
 
-$(NAME):		Makefile $(OBJECTS)
-				@ echo "\033[1;33m---- Compiling Bitcoin Exchange ----"
-				@ $(C++) $(HEADER) $(FLAGS) $(OBJECTS) -o $(NAME)
-				@ echo "\033[32m     Bitcoin Exchange Compiled!"
-				@ echo "\033[1;33m------------------------------------\033[0m"
+$(NAME):		$(OBJECTS)
+				$(C++) $(HEADER) $(FLAGS) $(OBJECTS) -o $(NAME)
 
-%.o: %.cpp
-				@ $(C++) $(HEADER) $(FLAGS) -c $< -o $@
+%.o: %.cpp $(HEADERS) Makefile
+				$(C++) $(HEADER) $(FLAGS) -c $< -o $@
 
 clean:
-				@ echo "\033[1;33m--- Cleaning up object files ---"
-				@ $(RM) $(OBJECTS)
-				@ echo "\033[32m--- Object files removed! ---\033[0m"
+				$(RM) $(OBJECTS)
 
 fclean:			clean
-				@ echo "\033[1;33m--- Cleaning up all ---"
-				@ $(RM) $(NAME)
-				@ echo "\033[32m--- Executable removed! ---\033[0m"
+				$(RM) $(NAME)
 
-re:				fclean all
+re:				fclean
+				$(MAKE) all
 
 .PHONY:			all clean fclean re

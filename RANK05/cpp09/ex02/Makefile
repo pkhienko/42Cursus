@@ -3,25 +3,27 @@ NAME			=	PmergeMe
 SOURCES			=	source/main.cpp \
 					source/PmergeMe.cpp
 
-OBJECTS			= 	$(SOURCES:.cpp=.o)
+HEADERS			=	include/PmergeMe.hpp
 
-C++				= 	c++ 
+OBJECTS			=	$(SOURCES:.cpp=.o)
 
-FLAGS			= 	-Wall -Werror -Wextra -pedantic -std=c++98
+C++				=	c++
+
+FLAGS			=	-Wall -Werror -Wextra -pedantic -std=c++98
 
 HEADER			=	-Iinclude
 
-RM				= 	rm -f
+RM				=	rm -f
 
 all:			$(NAME)
 
-$(NAME):		Makefile $(OBJECTS)
+$(NAME):		$(OBJECTS)
 				@ echo "\033[1;33m---- Compiling PmergeMe ----"
 				@ $(C++) $(HEADER) $(FLAGS) $(OBJECTS) -o $(NAME)
 				@ echo "\033[32m     PmergeMe Compiled!"
 				@ echo "\033[1;33m----------------------------\033[0m"
 
-%.o: %.cpp
+%.o: %.cpp $(HEADERS) Makefile
 				@ $(C++) $(HEADER) $(FLAGS) -c $< -o $@
 
 clean:
